@@ -1,0 +1,5 @@
+Fix :meth:`pathlib.Path.copy` emptying the source file instead of raising
+:exc:`OSError` when the source and target :class:`~pathlib.Path` objects had
+been used before and the paths had since become hard links to the same file.
+On Windows, :meth:`~pathlib.Path.copy` now also checks that the source and
+target are different files.

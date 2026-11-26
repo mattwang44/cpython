@@ -285,6 +285,10 @@ def ensure_different_files(source, target):
     """
     Raise OSError(EINVAL) if both paths refer to the same file.
     """
+    # Empty joins give fresh path objects, so that file identities are not
+    # read from metadata that was cached before the paths were modified.
+    source = source.joinpath()
+    target = target.joinpath()
     try:
         source_file_id = source.info._file_id
         target_file_id = target.info._file_id

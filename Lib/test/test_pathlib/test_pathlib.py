@@ -1341,6 +1341,33 @@ class PathTest(PurePathTest):
         if hasattr(source_st, 'st_flags'):
             self.assertEqual(source_st.st_flags, target_st.st_flags)
 
+    @os_helper.skip_unless_hardlink
+    def test_copy_file_to_hardlink_with_stale_target_info(self):
+        base = self.cls(self.base)
+        source = base / 'fileA'
+        target = base / 'dirB' / 'fileB'
+        # Copy over an existing file so that its file identity is cached.
+        source.copy(target)
+        # Replace the target with a hard link to the source, reusing the
+        # target object whose info was populated by the first copy.
+        target.unlink()
+        target.hardlink_to(source)
+        self.assertRaises(OSError, source.copy, target)
+        self.assertEqual(source.read_text(), 'this is file A\n')
+
+    @os_helper.skip_unless_hardlink
+    def test_copy_file_from_hardlink_with_stale_source_info(self):
+        base = self.cls(self.base)
+        source = base / 'fileA'
+        target = base / 'dirB' / 'fileB'
+        source.copy(base / 'copyA')
+        # Replace the source with a hard link to the target, reusing the
+        # source object whose info was populated by the first copy.
+        source.unlink()
+        source.hardlink_to(target)
+        self.assertRaises(OSError, source.copy, target)
+        self.assertEqual(target.read_text(), 'this is file B\n')
+
     @needs_symlinks
     def test_copy_file_to_existing_symlink(self):
         base = self.cls(self.base)

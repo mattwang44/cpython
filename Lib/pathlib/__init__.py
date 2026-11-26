@@ -1348,6 +1348,7 @@ class Path(PurePath):
         # Use fast OS routine for local file copying where available.
         _copy_from_file_fallback = _copy_from_file
         def _copy_from_file(self, source, preserve_metadata=False):
+            ensure_different_files(source, self)
             try:
                 source = os.fspath(source)
             except TypeError:
