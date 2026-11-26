@@ -1100,6 +1100,17 @@ conversion argument, if provided, before setting the attribute on the
    >>> parser.parse_args()
    Namespace(length=10, width=10.5)
 
+This applies to the ``default`` value as a whole, even when nargs_ collects
+several command-line arguments into a list.  The items of a non-string
+``default``, such as a list, are not converted::
+
+   >>> parser = argparse.ArgumentParser()
+   >>> parser.add_argument('--sizes', nargs='+', default=['1', '2'], type=int)
+   >>> parser.parse_args([])
+   Namespace(sizes=['1', '2'])
+   >>> parser.parse_args(['--sizes', '1', '2'])
+   Namespace(sizes=[1, 2])
+
 For positional arguments with nargs_ equal to ``?`` or ``*``, the ``default`` value
 is used when no command-line argument was present::
 
