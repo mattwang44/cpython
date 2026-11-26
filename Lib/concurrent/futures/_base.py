@@ -228,11 +228,7 @@ def as_completed(fs, timeout=None):
             if timeout is None:
                 wait_timeout = None
             else:
-                wait_timeout = end_time - time.monotonic()
-                if wait_timeout < 0:
-                    raise TimeoutError(
-                            '%d (of %d) futures unfinished' % (
-                            len(pending), total_futures))
+                wait_timeout = max(end_time - time.monotonic(), 0)
 
             waiter.event.wait(wait_timeout)
 
@@ -240,6 +236,13 @@ def as_completed(fs, timeout=None):
                 finished = waiter.finished_futures
                 waiter.finished_futures = []
                 waiter.event.clear()
+
+            # After the deadline, still yield futures that have already
+            # finished, and only raise if the iterator would have to wait.
+            if not finished and timeout is not None and wait_timeout == 0:
+                raise TimeoutError(
+                        '%d (of %d) futures unfinished' % (
+                        len(pending), total_futures))
 
             # reverse to keep finishing order
             finished.reverse()

@@ -101,6 +101,22 @@ class AsCompletedTests:
             if futures_list:
                 futures_list[0].set_result("test")
 
+    def test_yield_futures_finished_before_resuming_after_timeout(self):
+        # gh-73919: futures that finished while the caller was busy must be
+        # yielded even if the iterator is resumed after the timeout expired.
+        pending1 = Future()
+        pending2 = Future()
+        pending3 = Future()
+        iterator = futures.as_completed(
+            [SUCCESSFUL_FUTURE, pending1, pending2, pending3], timeout=0)
+        self.assertIs(next(iterator), SUCCESSFUL_FUTURE)
+        pending1.set_result(1)
+        pending2.set_result(2)
+        self.assertEqual({next(iterator), next(iterator)}, {pending1, pending2})
+        with self.assertRaises(futures.TimeoutError) as cm:
+            next(iterator)
+        self.assertEqual(str(cm.exception), '1 (of 4) futures unfinished')
+
     def test_correct_timeout_exception_msg(self):
         futures_list = [CANCELLED_AND_NOTIFIED_FUTURE, PENDING_FUTURE,
                         RUNNING_FUTURE, SUCCESSFUL_FUTURE]

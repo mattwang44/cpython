@@ -1,0 +1,4 @@
+The iterator returned by :func:`concurrent.futures.as_completed` no longer
+raises :exc:`TimeoutError` when it is resumed after the timeout has expired
+while some futures have already finished. It now yields those futures and
+raises :exc:`TimeoutError` only when it would have to wait.
